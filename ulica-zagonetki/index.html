@@ -359,6 +359,54 @@ ul.clues .ck{width:2.1em;height:2.1em;font-size:.76em;border-radius:.6em;margin-
   .bpanel .acts{flex-wrap:wrap}
 }
 @media(max-width:640px){.cell{min-height:0}.cell .ic{width:min(40cqmin,44px);height:min(40cqmin,44px)}.cell .av{width:min(44cqmin,46px);height:min(44cqmin,46px)}.cell .l{font-size:clamp(8px,14cqmin,13px)}.gt b{font-size:1em}.timer .t{font-size:1.3em;min-width:2.6em}}
+
+/* ===== phone layout (v6): natural scroll, sticky table, clues below ===== */
+@media(max-width:860px){
+  html,body{height:auto}
+  body{overflow:auto}
+  #game.screen{height:auto;min-height:100vh;display:block;padding:0 10px}
+  #game .gtop{position:relative;z-index:6}
+  .tabs{display:none!important}
+  .gmain{display:flex!important;flex-direction:column;gap:10px}
+  .pc,.pb{display:contents!important}
+  .qcard.qm{order:1;display:flex}
+  .gscene{order:2;height:74px;border-radius:16px}
+  .bpanel{order:3;position:sticky;top:0;z-index:5;flex:none;padding:10px 10px 10px;border-radius:0 0 20px 20px;box-shadow:0 14px 30px -12px #0009}
+  .cpanel{order:4;flex:none;padding:14px 12px}
+  .bpanel .ph{display:none}
+  .board{flex:none;height:auto}
+  .board .colhd{height:34px}
+  .board .cell{height:var(--rowh,54px)}
+  .bpanel .acts{flex-wrap:nowrap;gap:6px;margin-top:10px}
+  .bpanel .acts .btn{padding:9px 10px;font-size:.84em;flex:1;min-width:0}
+  .bpanel .acts .btn.link{flex:none}
+  .bpanel .acts .btn span{overflow:hidden;text-overflow:ellipsis}
+  ul.clues{overflow:visible!important;font-size:15px!important;flex:none}
+  #game footer.mini{padding:16px 0 20px}
+  .pop{bottom:8px}
+}
+@media(max-width:860px) and (max-height:640px){.bpanel{position:relative}}
+
+@media(max-width:860px){
+  .board{gap:5px;--lab:34px!important}
+  .board .colhd .arr,.board .colhd .grip{display:none!important}
+  .board .colhd{height:30px;padding:0 2px;border-radius:10px}
+  .board .colhd .mh{width:22px;height:18px}
+  .board .colhd .nm{font-size:.8em}
+  .rl{font-size:0!important;justify-content:center;padding:0}
+  .rl .ic{display:grid!important;width:30px;height:30px;border-radius:10px}
+  .rl .ic img{width:18px;height:18px}
+  .board .cell{height:auto;border-radius:11px;gap:1px}
+  .board .cell .ic{width:24px!important;height:24px!important}
+  .board .cell .av{width:26px!important;height:26px!important}
+  .board .cell .sw{width:22px!important;height:22px!important;border-radius:7px}
+  .board .cell .l{font-size:9.5px!important}
+  .board .cell .plus{font-size:18px!important}
+  .board .cell .xs img,.board .cell .xs .mini{width:12px!important;height:12px!important}
+  .bpanel .acts .btn{flex:none;padding:9px 12px}
+  .bpanel #undoBtn span{display:none}
+  .bpanel .acts .btn.link{margin-left:auto}
+}
 </style>
 </head>
 <body>
@@ -649,10 +697,10 @@ function updUndo(){$('undoBtn').disabled=!hist.length||done}
 function snap(){hist.push(JSON.stringify(st));if(hist.length>300)hist.shift();updUndo()}
 function undo(){if(done||!hist.length)return;st=JSON.parse(hist.pop());closePop();draw();updUndo();toast('Враћен је један корак.','info')}
 $('undoBtn').onclick=undo;
-function fit(){const ul=$('clues');if(!P||!ul.offsetParent)return;ul.style.overflow='hidden';let lo=10,hi=24;
+function fit(){const ul=$('clues');if(innerWidth<=860){ul.style.fontSize='';ul.style.overflow='';return}if(!P||!ul.offsetParent)return;ul.style.overflow='hidden';let lo=10,hi=24;
   for(let k=0;k<9;k++){const m=(lo+hi)/2;ul.style.fontSize=m+'px';if(ul.scrollHeight<=ul.clientHeight)lo=m;else hi=m}
   let f=lo;ul.style.fontSize=f+'px';while(ul.scrollHeight>ul.clientHeight&&f>10){f-=.5;ul.style.fontSize=f+'px'}if(ul.scrollHeight>ul.clientHeight+1)ul.style.overflow='auto'}
-addEventListener('resize',()=>fit());
+let wasPhone=innerWidth<=860;addEventListener('resize',()=>{const ph=innerWidth<=860;if(ph!==wasPhone&&P&&!$('game').classList.contains('hidden')){wasPhone=ph;draw()}fit()});
 if(window.ResizeObserver)new ResizeObserver(()=>fit()).observe($('clues'));
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>fit());
 addEventListener('load',()=>fit());
@@ -672,7 +720,7 @@ function houseMini(h){const cv=st.color?st.color.val[h]:null;const b=cv==null?'#
   return `<svg class="mh" viewBox="0 0 42 34"><path d="M3 16 L21 3 L39 16Z" fill="${r}"/><rect x="7" y="15" width="28" height="17" rx="3" fill="${b}" stroke="#0002"/><rect x="18" y="21" width="6" height="11" rx="3" fill="#3A2C63"/></svg>`}
 function draw(){
   scene.update(sceneState());
-  const n=P.n,b=$('board');b.style.gridTemplateColumns=`var(--lab) repeat(${n},minmax(0,1fr))`;b.style.gridTemplateRows=`minmax(34px,.62fr) repeat(${P.cats.length},minmax(0,1fr))`;
+  const n=P.n,b=$('board');b.style.gridTemplateColumns=innerWidth<=860?`34px repeat(${n},minmax(0,1fr))`:`var(--lab) repeat(${n},minmax(0,1fr))`;b.style.gridTemplateRows=innerWidth<=860?`30px repeat(${P.cats.length},${P.n>=5?46:52}px)`:`minmax(34px,.62fr) repeat(${P.cats.length},minmax(0,1fr))`;
   let h='<div></div>';
   for(let k=0;k<n;k++)h+=`<div class="colhd" data-col="${k}" title="Превуци да преместиш колону"><svg class="grip" viewBox="0 0 12 16" fill="currentColor"><circle cx="3" cy="3" r="1.6"/><circle cx="9" cy="3" r="1.6"/><circle cx="3" cy="8" r="1.6"/><circle cx="9" cy="8" r="1.6"/><circle cx="3" cy="13" r="1.6"/><circle cx="9" cy="13" r="1.6"/></svg>${k>0?`<button class="arr l" data-mv="${k}" data-d="-1" title="Помери лево">‹</button>`:''}${k<n-1?`<button class="arr r" data-mv="${k}" data-d="1" title="Помери десно">›</button>`:''}${houseMini(k)}<span class="nm"><span class="hw">Кућа </span>${k+1}</span></div>`;
   P.cats.forEach(c=>{
