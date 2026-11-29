@@ -37,7 +37,7 @@ window.NASTAVA_GODINA = {
     { label: "Piramida - zadaci", href: "../files/nastava/godina-3/4. Пирамида - задаци.pdf", meta: "zadaci", icon: "fa-solid fa-square-check"},
     { label: "Valjak - zadaci i resenja", href: "../files/nastava/godina-3/5. Ваљак - задаци.pdf", meta: "zadaci", icon: "fa-solid fa-square-check"},
     { label: "Kupa - zadaci i resenja", href: "../files/nastava/godina-3/6. Купа - задаци.pdf", meta: "zadaci", icon: "fa-solid fa-square-check"},
-    { label: "Лопта - zadaci i resenja", href: "../files/nastava/godina-3/7. Лопта - задаци.pdf", meta: "zadaci", icon: "fa-solid fa-square-check"},
+    { label: "Lopta - zadaci i resenja", href: "../files/nastava/godina-3/7. Лопта - задаци.pdf", meta: "zadaci", icon: "fa-solid fa-square-check"},
     /*
     { label: "Trigonometrija — zbirka zadataka", href: "#", meta: "zadaci" },
     { label: "Trigonometrija — rešenja", href: "#", meta: "rešenja", icon: "fa-solid fa-square-check" },
