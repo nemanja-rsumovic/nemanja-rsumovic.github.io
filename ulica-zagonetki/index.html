@@ -840,6 +840,7 @@ function win(){
   if($('wL'))$('wL').onclick=()=>{selL=nextL;S.set('uz3_lvl',nextL);go(nextL,0)};
   $('wH').onclick=()=>{location.hash='#/'};$('wS').onclick=()=>$('winV').classList.remove('show');
   toast(`Решено за ${fmt(t)}! ${P.qtext} ${P.answer}.`,'ok');
+  try{if(window.goatcounter&&window.goatcounter.count)window.goatcounter.count({path:`resena-zagonetka/${L}-${I+1}`,title:`Решена загонетка ${L}-${I+1} (${s} зв.)`,event:true})}catch(e){}
 }
 let cfId=0;function confetti(){const my=++cfId;const cv=$('cf'),x=cv.getContext('2d');cv.width=innerWidth;cv.height=innerHeight;
   const cols=['#FFC845','#FF6A55','#22C3A0','#4E7DF5','#A994F7','#FFFFFF'];
@@ -851,5 +852,10 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'){closePop();$('confi
   if(e.key===' '&&!$('game').classList.contains('hidden')&&(e.target===document.body)){e.preventDefault();paused?resume():pause()}});
 route();
 </script>
+<script>
+window.goatcounter={path:function(p){return location.pathname+location.hash}};
+addEventListener('hashchange',function(){if(window.goatcounter&&window.goatcounter.count)window.goatcounter.count()});
+</script>
+<script data-goatcounter="https://nemanja123.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body>
 </html>
