@@ -21,6 +21,7 @@ window.NASTAVA_GODINA = {
     { label: "4. Piramida", href: "../files/nastava/godina-3/4. Пирамида.pdf", meta: "PDF", odeljenja: ["DJ"] }, 
     { label: "5. Valjak", href: "../files/nastava/godina-3/5. Ваљак.pdf", meta: "PDF", odeljenja: ["DJ"] }, 
     { label: "6. Kupa", href: "../files/nastava/godina-3/6. Купа.pdf", meta: "PDF", odeljenja: ["DJ"] }, 
+    { label: "7. Lopta", href: "../files/nastava/godina-3/7. Лопта.pdf", meta: "PDF", odeljenja: ["DJ"] }, 
     /*
     { label: "Trigonometrijske jednačine i nejednačine", href: "#", meta: "PDF" },
     { label: "Adicione formule — izvođenja", href: "#", meta: "PDF", odeljenja: ["III-1"] },
@@ -36,6 +37,7 @@ window.NASTAVA_GODINA = {
     { label: "Piramida - zadaci", href: "../files/nastava/godina-3/4. Пирамида - задаци.pdf", meta: "zadaci", icon: "fa-solid fa-square-check"},
     { label: "Valjak - zadaci i resenja", href: "../files/nastava/godina-3/5. Ваљак - задаци.pdf", meta: "zadaci", icon: "fa-solid fa-square-check"},
     { label: "Kupa - zadaci i resenja", href: "../files/nastava/godina-3/6. Купа - задаци.pdf", meta: "zadaci", icon: "fa-solid fa-square-check"},
+    { label: "Лопта - zadaci i resenja", href: "../files/nastava/godina-3/7. Лопта - задаци.pdf", meta: "zadaci", icon: "fa-solid fa-square-check"},
     /*
     { label: "Trigonometrija — zbirka zadataka", href: "#", meta: "zadaci" },
     { label: "Trigonometrija — rešenja", href: "#", meta: "rešenja", icon: "fa-solid fa-square-check" },
