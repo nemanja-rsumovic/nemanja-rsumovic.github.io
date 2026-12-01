@@ -42,6 +42,7 @@ window.NASTAVA_GODINA = {
     { label: "Proporcionalnost", href: "../files/nastava/godina-1/6. Пропорционалност.pdf", meta: "PDF" },
     { label: "Račun podele i mešanja", href: "../files/nastava/godina-1/7. Рачун поделе и мешања.pdf", meta: "PDF" },
     { label: "Procentni račun", href: "../files/nastava/godina-1/8. Процентни рачун.pdf", meta: "PDF" },
+    { label: "Uvod u geometriju", href: "../files/nastava/godina-1/9. Увод у геометрију.pdf", meta: "PDF" },
 
     /*
     { label: "Proporcionalnost i primene", href: "#", meta: "PDF", odeljenja: ["I-1", "I-2", "I-4", "I-6"] },
