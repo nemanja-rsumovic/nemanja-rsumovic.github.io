@@ -90,6 +90,7 @@ footer.credit small{display:block;margin-top:12px;font-size:.72em;color:#8F87BE}
 @media(max-width:940px){.levels{grid-template-columns:1fr}}
 .lv{position:relative;text-align:left;border-radius:26px;background:var(--paper);box-shadow:var(--shadow);overflow:hidden;transition:transform .18s,box-shadow .18s;outline:0}
 .lv:hover{transform:translateY(-5px)}
+.levels.nudge .lv{animation:nudge .6s ease}@keyframes nudge{0%,100%{transform:none}30%{transform:translateY(-8px)}60%{transform:translateY(2px)}}
 .lv.on{box-shadow:0 0 0 4px var(--sun),0 20px 40px -14px #FFC84599}
 .lv .top{height:118px;position:relative;overflow:hidden}
 .lv .top svg{position:absolute;inset:0;width:100%;height:100%}
@@ -106,6 +107,9 @@ footer.credit small{display:block;margin-top:12px;font-size:.72em;color:#8F87BE}
 .tiles{display:grid;grid-template-columns:repeat(5,1fr);gap:16px;margin-top:22px}
 @media(max-width:940px){.tiles{grid-template-columns:repeat(3,1fr)}}
 @media(max-width:560px){.tiles{grid-template-columns:repeat(2,1fr)}}
+.tileswrap.hidden{display:none}.tileswrap{animation:tIn .35s ease}@keyframes tIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.tilesh{display:flex;align-items:center;gap:10px;color:#fff;font-family:var(--hd);font-weight:800;font-size:1.25em;margin-top:clamp(10px,1.8vh,24px)}.tilesh .pill{font-size:.62em;padding:4px 11px;border-radius:999px}
+.tilesh + .tiles{margin-top:clamp(6px,1.1vh,14px)}
 .tile{position:relative;border-radius:22px;padding:18px 16px 16px;text-align:left;color:#fff;background:linear-gradient(160deg,#ffffff1c,#ffffff08);border:1px solid #ffffff24;transition:transform .15s,background .15s;overflow:hidden;min-height:150px;display:flex;flex-direction:column}
 .tile:hover{transform:translateY(-4px);background:linear-gradient(160deg,#ffffff2a,#ffffff10)}
 .tile .no{font-family:var(--hd);font-weight:800;font-size:2.6em;line-height:1;letter-spacing:-.02em}
@@ -441,7 +445,7 @@ ul.clues .ck{width:2.1em;height:2.1em;font-size:.76em;border-radius:.6em;margin-
   <section class="lvwrap">
     <div class="sech"><h2>Изабери ниво</h2><span class="sub" id="totalTxt"></span></div>
     <div class="levels" id="levels"></div>
-    <div class="tiles" id="tiles"></div>
+    <div class="tileswrap hidden" id="tilesWrap"><div class="tilesh" id="tilesHd"></div><div class="tiles" id="tiles"></div></div>
   </section>
   </main>
   <footer class="mini">Улица загонетки · <b>Немања Ршумовић</b> · Иконице: Twemoji (CC BY 4.0)</footer>
@@ -507,7 +511,7 @@ const LV={'3':{name:'Лако',desc:'Три куће: боја, станар и 
           '4':{name:'Средње',desc:'Четири куће, плус омиљени предмет.',col:'#FF9F1C',bg:'#FFEED6',tx:'#9A5A00'},
           '5':{name:'Тешко',desc:'Пет кућа, плус спорт. Изазов за праве детективе.',col:'#FF6A55',bg:'#FFE5E0',tx:'#B23A28'}};
 const S={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-let prog=S.get('uz3_prog',{}),selL=S.get('uz3_lvl','3');
+let prog=S.get('uz3_prog',{}),selL=null;
 const $=id=>document.getElementById(id);
 const fmt=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
 const K=(l,i)=>l+'-'+i;
@@ -646,8 +650,11 @@ function renderHome(){
     return `<button class="lv ${l===selL?'on':''}" data-l="${l}"><div class="top">${levelArt(l)}</div><div class="bd"><div class="row"><h3>${L.name}</h3><span class="tag" style="background:${L.bg};color:${L.tx}">${l} ${kuce(+l)}</span></div><p>${L.desc}</p><div class="meter"><div class="bar"><i style="width:${d/list.length*100}%;background:${L.col}"></i></div><span>${d}/${list.length}</span><span>${img(IC.misc.star)}${stars}</span></div></div></button>`}).join('');
   $('totalTxt').textContent=`${done} од ${tot} загонетки решено`;
   $('heroStat').innerHTML=`${done} / ${tot}<small>решених загонетки</small>`;
-  $('levels').querySelectorAll('.lv').forEach(b=>b.onclick=()=>{selL=b.dataset.l;S.set('uz3_lvl',selL);renderHome()});
+  $('levels').querySelectorAll('.lv').forEach(b=>b.onclick=()=>{selL=b.dataset.l;renderHome();requestAnimationFrame(()=>$('tilesWrap').scrollIntoView({behavior:'smooth',block:'nearest'}))});
+  if(!selL){$('tilesWrap').classList.add('hidden');$('tiles').innerHTML='';return}
   const L=LV[selL];
+  $('tilesWrap').classList.remove('hidden');
+  $('tilesHd').innerHTML=`Изабери загонетку <span class="pill" style="background:${L.bg};color:${L.tx}">${L.name}</span>`;
   $('tiles').innerHTML=DATA[selL].map((p,i)=>{const r=prog[K(selL,i)];const diff=Math.min(5,Math.max(1,i+1));
     return `<button class="tile" data-i="${i}">${p.tag?`<span class="tg">${p.tag}</span>`:r?'<span class="done">✓ решено</span>':''}<div class="no">${i+1}</div><div class="meta">${p.clues.length} трагова${r?` · ${fmt(r.best)}`:''}</div><div class="dots">${[0,1,2,3,4].map(k=>`<i class="${k<diff?'on':''}"></i>`).join('')}</div><div class="stars">${[0,1,2].map(k=>img(IC.misc.star,r&&k<r.stars?'':'off')).join('')}</div><span class="play"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg></span></button>`}).join('');
   $('tiles').querySelectorAll('.tile').forEach(b=>b.onclick=()=>go(selL,+b.dataset.i));
@@ -660,7 +667,7 @@ function renderHow(){
     <div class="step"><div class="ill">${[0,1,2].map(()=>img(IC.misc.star,'','width:40px;height:40px')).join('')}</div><h4><i>3</i>Освоји звездице</h4><p>Без помоћи добијаш 3 звездице. Помоћи има 1, 2 или 3, зависно од нивоа. Дугме „Корак назад“ поништава последњи потез.</p></div>`;
   }
 }
-$('playBtn').onclick=()=>{const l=selL,i=DATA[l].findIndex((_,j)=>!prog[K(l,j)]);go(l,i<0?0:i)};
+$('playBtn').onclick=()=>{if(!selL){const w=document.querySelector('.lvwrap');w.scrollIntoView({behavior:'smooth',block:'nearest'});const lv=$('levels');lv.classList.remove('nudge');void lv.offsetWidth;lv.classList.add('nudge');return}const l=selL,i=DATA[l].findIndex((_,j)=>!prog[K(l,j)]);go(l,i<0?0:i)};
 $('howBtn').onclick=()=>{renderHow();$('howV').classList.add('show')};
 $('howClose').onclick=()=>$('howV').classList.remove('show');
 
@@ -680,7 +687,7 @@ $('backBtn').onclick=()=>{location.hash='#/'};
 let L,I,P,st,hints,done,t0,tAcc,tInt,paused,scene,hist=[];
 const HMAX={'3':1,'4':2,'5':3};
 function start(l,i){
-  L=l;I=i;P=DATA[l][i];hints=0;done=false;paused=false;hist=[];$('gmain').dataset.n=P.n;
+  L=l;I=i;selL=l;P=DATA[l][i];hints=0;done=false;paused=false;hist=[];$('gmain').dataset.n=P.n;
   st={};P.cats.forEach(c=>st[c]={val:Array(P.n).fill(null),x:Array.from({length:P.n},()=>[]),hint:Array(P.n).fill(false)});
   $('gLvl').textContent=`${LV[l].name} · ${l} ${kuce(+l)}`;
   $('gName').textContent=`Загонетка ${i+1}`+(P.tag?` · ${P.tag}`:'');
@@ -837,7 +844,7 @@ function win(){
   updHint();updUndo();
   $('winV').classList.add('show');confetti();
   if($('wN'))$('wN').onclick=()=>go(L,nextI);
-  if($('wL'))$('wL').onclick=()=>{selL=nextL;S.set('uz3_lvl',nextL);go(nextL,0)};
+  if($('wL'))$('wL').onclick=()=>{selL=nextL;go(nextL,0)};
   $('wH').onclick=()=>{location.hash='#/'};$('wS').onclick=()=>$('winV').classList.remove('show');
   toast(`Решено за ${fmt(t)}! ${P.qtext} ${P.answer}.`,'ok');
 }
