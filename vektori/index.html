@@ -1,0 +1,742 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Вектори - учи и играј</title>
+<meta name="description" content="Интерактивне анимације и игра о векторима.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#13241e; --board:#1a3129; --board2:#203b32; --chalk:#e8efe9; --muted:#9fb5ab;
+  --yellow:#f2d675; --mint:#8fe3c0; --coral:#f29b8b; --blue:#8cc4f2; --purple:#c9a7f2; --green:#7ef29a;
+  --edge:rgba(232,239,233,.09);
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{background:radial-gradient(1200px 600px at 20% -10%,#1d3a31 0,transparent 60%),var(--bg);color:var(--chalk);font-family:'Space Grotesk',system-ui,sans-serif;min-height:100vh;display:flex;flex-direction:column}
+header{width:100%;max-width:1140px;margin:0 auto;padding:28px 20px 6px;display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px}
+.eyebrow{font:600 12px 'JetBrains Mono',monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--yellow)}
+h1{margin:6px 0 0;font-size:clamp(32px,5vw,48px);line-height:1;letter-spacing:-.02em}
+.mainnav{display:flex;gap:6px;background:rgba(0,0,0,.22);padding:5px;border-radius:14px;border:1px solid var(--edge)}
+.mainnav button{border:0;background:transparent;color:var(--chalk);font:600 16px 'Space Grotesk',system-ui,sans-serif;padding:10px 18px;border-radius:10px;cursor:pointer}
+.mainnav button.on{background:var(--yellow);color:#1b2a22}
+main{width:100%;max-width:1140px;margin:0 auto;padding:10px 20px 40px;flex:1}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 14px}
+.tab{background:transparent;border:1px solid rgba(232,239,233,.2);color:var(--chalk);padding:8px 15px;border-radius:999px;font:500 15px 'Space Grotesk',system-ui,sans-serif;cursor:pointer}
+.tab:hover{border-color:rgba(232,239,233,.45)}
+.tab.on{border-color:var(--mint);color:var(--mint);background:rgba(143,227,192,.08)}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) 350px;gap:16px;align-items:start}
+@media (max-width:880px){.stage{grid-template-columns:1fr}}
+.boardwrap{background:var(--board);border-radius:18px;padding:10px;border:1px solid var(--edge);box-shadow:inset 0 0 80px rgba(0,0,0,.28)}
+svg.board{display:block;width:100%;height:auto;aspect-ratio:4/3;touch-action:none;user-select:none;-webkit-user-select:none;overflow:hidden}
+.panel{background:var(--board);border-radius:18px;padding:18px 18px 16px;border:1px solid var(--edge)}
+.panel h3{margin:0 0 10px;font-size:21px}
+.ctrl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+.kv{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:8px 0;border-bottom:1px dashed rgba(232,239,233,.13);font-size:15px}
+.kv>span{color:var(--muted)}
+.kv b{font-family:'JetBrains Mono',monospace;font-weight:500;text-align:right;font-size:14.5px}
+.note{color:#c4d3cc;font-size:14.5px;line-height:1.55;margin:10px 0}
+.tip{color:var(--muted);font-size:13.5px;margin:12px 0 0}
+.formula{font-family:'JetBrains Mono',monospace;background:rgba(0,0,0,.2);border-radius:10px;padding:9px 12px;margin:10px 0;font-size:14px}
+.c-y{color:var(--yellow)}.c-m{color:var(--mint)}.c-c{color:var(--coral)}.c-b{color:var(--blue)}.c-p{color:var(--purple)}.c-g{color:var(--green)}
+.btn{border:0;background:var(--yellow);color:#1b2a22;font:600 15px 'Space Grotesk',system-ui,sans-serif;padding:10px 16px;border-radius:11px;cursor:pointer;transition:transform .08s}
+.btn:active{transform:scale(.97)}
+.btn.ghost{background:transparent;color:var(--chalk);border:1px solid rgba(232,239,233,.25)}
+.btn.mint{background:var(--mint)}
+.btn.sm{padding:7px 12px;font-size:14px}
+.btn:disabled{opacity:.45;cursor:default}
+.seg{display:inline-flex;background:rgba(0,0,0,.22);border-radius:11px;padding:4px;gap:4px}
+.seg button{border:0;background:transparent;color:var(--chalk);font:500 14px 'Space Grotesk',system-ui,sans-serif;padding:7px 11px;border-radius:8px;cursor:pointer}
+.seg button.on{background:var(--board2);color:var(--mint);box-shadow:0 0 0 1px rgba(143,227,192,.35)}
+input[type=range]{width:100%;accent-color:var(--yellow)}
+.vec{position:relative;display:inline-block;font-style:italic;font-weight:600;line-height:1;padding:.34em 1px 0}
+.vec::before{content:"";position:absolute;left:1px;right:4px;top:.1em;border-top:1.6px solid currentColor}
+.vec::after{content:"";position:absolute;right:0;top:calc(.1em - 3.2px);border-left:6px solid currentColor;border-top:3.6px solid transparent;border-bottom:3.6px solid transparent}
+/* SVG */
+.gl{stroke:rgba(232,239,233,.075);stroke-width:1}
+.ax{stroke:rgba(232,239,233,.32);stroke-width:1.6}
+.tk{fill:rgba(232,239,233,.38);font:11px 'JetBrains Mono',monospace}
+.axn{fill:rgba(232,239,233,.5);font:italic 600 15px 'Space Grotesk',system-ui,sans-serif}
+.vl{font:italic 600 19px 'Space Grotesk',system-ui,sans-serif;paint-order:stroke;stroke:#17302a;stroke-width:5px;stroke-linejoin:round}
+.pl{font:600 16px 'Space Grotesk',system-ui,sans-serif;paint-order:stroke;stroke:#17302a;stroke-width:4px}
+.small{font:500 13px 'JetBrains Mono',monospace;paint-order:stroke;stroke:#17302a;stroke-width:4px}
+.handle{fill:rgba(255,255,255,.07);stroke:currentColor;stroke-width:2;stroke-dasharray:4 3;cursor:grab}
+.handle:hover{fill:rgba(255,255,255,.16)}
+.star{animation:pulse 1.4s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes pulse{50%{opacity:.55;transform:scale(.88)}}
+/* game */
+.modes{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;margin-top:14px}
+.mode{background:var(--board);border:1px solid var(--edge);border-radius:16px;padding:16px;cursor:pointer;text-align:left;color:var(--chalk);font:inherit;transition:border-color .15s,transform .15s}
+.mode:hover{border-color:var(--mint);transform:translateY(-2px)}
+.mode .ic{font:600 22px 'JetBrains Mono',ui-monospace,monospace;color:var(--yellow);width:42px;height:42px;display:grid;place-items:center;border-radius:12px;background:rgba(242,214,117,.1);margin-bottom:10px}
+.mode h4{margin:0 0 4px;font-size:17px}
+.mode p{margin:0;color:var(--muted);font-size:14px;line-height:1.45}
+.mode .best{margin-top:10px;font:500 12px 'JetBrains Mono',ui-monospace,monospace;color:var(--mint)}
+.mode.feat{grid-column:span 2;background:linear-gradient(135deg,#21443a,#1a3129)}
+@media (max-width:560px){.mode.feat{grid-column:auto}}
+.intro h2{margin:14px 0 4px;font-size:26px}
+.intro p{color:var(--muted);margin:0}
+.hud{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:12px 0 8px}
+.pill{background:rgba(0,0,0,.25);border:1px solid var(--edge);border-radius:999px;padding:7px 13px;font:500 14px 'JetBrains Mono',ui-monospace,monospace}
+.pill b{color:var(--yellow);font-weight:600}
+.hud .sp{flex:1}
+.progress{height:6px;background:rgba(0,0,0,.3);border-radius:9px;overflow:hidden;margin-bottom:14px}
+.progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--mint),var(--yellow));transition:width .4s}
+.tag{display:inline-block;font:600 11px 'JetBrains Mono',ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--mint);background:rgba(143,227,192,.1);padding:5px 9px;border-radius:7px}
+.prompt{font-size:18px;line-height:1.5;margin:12px 0}
+.numrow{display:flex;align-items:center;flex-wrap:wrap;gap:6px;font:500 18px 'JetBrains Mono',ui-monospace,monospace;margin:10px 0 14px}
+.numrow input{width:68px;background:rgba(0,0,0,.28);border:1px solid rgba(232,239,233,.25);color:var(--chalk);font:600 18px 'JetBrains Mono',ui-monospace,monospace;padding:8px;border-radius:9px;text-align:center}
+.numrow input:focus{outline:none;border-color:var(--yellow)}
+.choices{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0 14px}
+.choice{background:rgba(0,0,0,.25);border:1px solid rgba(232,239,233,.25);color:var(--chalk);font:italic 600 20px 'Space Grotesk',system-ui,sans-serif;padding:12px 0;border-radius:11px;cursor:pointer}
+.choice:hover:not(:disabled){border-color:var(--yellow)}
+.choice.right{background:rgba(126,242,154,.18);border-color:var(--green)}
+.choice.wrong{background:rgba(242,155,139,.16);border-color:var(--coral)}
+.fb{border-radius:11px;padding:0 13px;font-size:15px;line-height:1.5;max-height:0;overflow:hidden;transition:all .2s}
+.fb.show{padding:11px 13px;margin-top:12px;max-height:400px}
+.fb.ok{background:rgba(126,242,154,.12);border-left:3px solid var(--green)}
+.fb.bad{background:rgba(242,155,139,.12);border-left:3px solid var(--coral)}
+.fb.warn{background:rgba(242,214,117,.1);border-left:3px solid var(--yellow)}
+.engines{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
+.eng{background:rgba(0,0,0,.22);border-radius:12px;padding:10px;text-align:center;border:1px solid var(--edge)}
+.eng svg{width:84px;height:84px;display:block;margin:0 auto 4px}
+.eng .lbl{font:500 14px 'JetBrains Mono',ui-monospace,monospace;margin-bottom:8px}
+.stepper{display:flex;align-items:center;justify-content:center;gap:8px}
+.stepper button{width:34px;height:34px;border-radius:9px;border:1px solid rgba(232,239,233,.25);background:transparent;color:var(--chalk);font:600 18px 'JetBrains Mono',ui-monospace,monospace;cursor:pointer}
+.stepper output{min-width:34px;font:600 20px 'JetBrains Mono',ui-monospace,monospace;color:var(--yellow)}
+.kpick{width:100%;background:rgba(0,0,0,.2);border-radius:14px;padding:12px 12px 10px}
+.kread{display:flex;align-items:center;gap:8px;margin-bottom:6px;font:600 22px 'JetBrains Mono',ui-monospace,monospace}
+.kread>span{color:var(--muted)}
+.kread output{min-width:64px;font-size:30px;color:var(--mint)}
+.kread output.neg{color:var(--coral)}.kread output.zero{color:var(--muted)}
+.kstep{margin-left:auto;width:38px;height:38px;border-radius:10px;border:1px solid rgba(232,239,233,.25);background:transparent;color:var(--chalk);font:600 20px 'JetBrains Mono',ui-monospace,monospace;cursor:pointer}
+.kstep+.kstep{margin-left:0}
+.ticks{display:flex;justify-content:space-between;padding:0 4px;margin-top:2px;font:500 12px 'JetBrains Mono',ui-monospace,monospace;color:var(--muted)}
+.ticks span{width:22px;text-align:center}
+.kboard{font:600 24px 'JetBrains Mono',ui-monospace,monospace;paint-order:stroke;stroke:#17302a;stroke-width:4px}
+.end{max-width:560px;margin:30px auto;text-align:center;background:var(--board);border:1px solid var(--edge);border-radius:22px;padding:30px 24px}
+.end .stars{font-size:46px;letter-spacing:8px;color:var(--yellow)}
+.end .stars .off{color:rgba(232,239,233,.15)}
+.end h2{margin:8px 0 6px;font-size:28px}
+.end .big{font:600 44px 'JetBrains Mono',ui-monospace,monospace;color:var(--mint);margin:6px 0}
+.end .row{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:18px}
+footer{border-top:1px solid var(--edge);padding:18px 20px;text-align:center;color:var(--muted);font-size:14px}
+footer a{color:var(--mint);text-decoration:none}
+footer b{color:var(--chalk);font-weight:600}
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <div class="eyebrow">Математика</div>
+    <h1>Вектори</h1>
+  </div>
+  <nav class="mainnav">
+    <button data-view="learn" class="on">Учи</button>
+    <button data-view="play">Играј</button>
+  </nav>
+</header>
+
+<main>
+  <!-- УЧИ -->
+  <section id="learn">
+    <div class="tabs" id="ltabs">
+      <button class="tab on" data-tab="vec">Шта је вектор</button>
+      <button class="tab" data-tab="eq">Једнаки и супротни</button>
+      <button class="tab" data-tab="add">Сабирање</button>
+      <button class="tab" data-tab="sub">Одузимање</button>
+      <button class="tab" data-tab="scal">Множење бројем</button>
+    </div>
+    <div class="stage">
+      <div class="boardwrap"><svg id="lsvg" class="board"></svg></div>
+      <aside class="panel">
+        <div id="linfo"></div>
+        <div id="lctrl" class="ctrl"></div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ИГРАЈ -->
+  <section id="play" hidden>
+    <div id="gstart">
+      <div class="intro">
+        <h2>Изабери режим игре</h2>
+        <p>Свака игра има 10 задатака. Тачан одговор из прве: 100 поена, из другог покушаја: 50. Низ тачних одговора доноси бонус.</p>
+      </div>
+      <div class="modes" id="modes"></div>
+    </div>
+    <div id="ggame" hidden>
+      <div class="hud">
+        <span class="pill" id="hTask"></span>
+        <span class="pill" id="hScore"></span>
+        <span class="pill" id="hStreak"></span>
+        <span class="sp"></span>
+        <button class="btn ghost sm" id="bQuit">Излаз</button>
+      </div>
+      <div class="progress"><i id="hBar"></i></div>
+      <div class="stage">
+        <div class="boardwrap"><svg id="gsvg" class="board"></svg></div>
+        <aside class="panel" id="gpanel"></aside>
+      </div>
+    </div>
+    <div id="gend" hidden></div>
+  </section>
+</main>
+
+<footer>
+  Направио <b>Немања Ршумовић</b>
+</footer>
+
+<script>
+/* ===================== помоћне функције ===================== */
+const NS='http://www.w3.org/2000/svg';
+const C={yellow:'#f2d675',mint:'#8fe3c0',coral:'#f29b8b',blue:'#8cc4f2',purple:'#c9a7f2',chalk:'#e8efe9',green:'#7ef29a',dim:'rgba(232,239,233,.32)'};
+const $=id=>document.getElementById(id);
+function el(tag,attrs={},parent){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e;}
+const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+const P=(x,y)=>({x,y});
+const add=(p,q)=>P(p.x+q.x,p.y+q.y), sub=(p,q)=>P(p.x-q.x,p.y-q.y), mul=(p,k)=>P(p.x*k,p.y*k);
+const same=(p,q)=>Math.abs(p.x-q.x)<1e-9&&Math.abs(p.y-q.y)<1e-9;
+const lerp=(p,q,t)=>P(p.x+(q.x-p.x)*t,p.y+(q.y-p.y)*t);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const dist=(p,q)=>Math.hypot(p.x-q.x,p.y-q.y);
+const len=v=>Math.hypot(v.x,v.y);
+const num=n=>{let r=Math.round(n*100)/100;if(Object.is(r,-0))r=0;return String(r).replace('.',',').replace('-','−');};
+const pr=n=>n<0?`(${num(n)})`:num(n);
+const pair=v=>{const sep=(Number.isInteger(Math.round(v.x*100)/100)&&Number.isInteger(Math.round(v.y*100)/100))?', ':'; ';return `(${num(v.x)}${sep}${num(v.y)})`;};
+const V=n=>`<span class="vec">${n}</span>`;
+const BND={xmin:-8,xmax:8,ymin:-6,ymax:6};
+const inB=(p,m=0)=>p.x>=BND.xmin+m&&p.x<=BND.xmax-m&&p.y>=BND.ymin+m&&p.y<=BND.ymax-m;
+const lenStr=v=>{const n=v.x*v.x+v.y*v.y,s=Math.sqrt(n);if(n===0)return '0';return Number.isInteger(Math.round(n*1e6)/1e6)&&Number.isInteger(s)?`√${num(n)} = ${num(s)}`:(Number.isInteger(n)?`√${n} ≈ ${num(+s.toFixed(2))}`:`≈ ${num(+s.toFixed(2))}`);};
+const ease=p=>p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2;
+function makeAnimator(){let id=0;return{run(ms,f,done,lin){const my=++id,t0=performance.now();const step=t=>{if(my!==id)return;const p=Math.min(1,(t-t0)/ms);f(lin?p:ease(p));if(p<1)requestAnimationFrame(step);else if(done)done();};requestAnimationFrame(step);},cancel(){id++;}};}
+const LA=makeAnimator(), GA=makeAnimator();
+function store(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v);}catch(e){return null;}}
+
+/* ===================== табла (координатна мрежа) ===================== */
+class Board{
+  constructor(svg){
+    Object.assign(this,BND,{svg,s:40});
+    svg.setAttribute('viewBox',`0 0 ${(this.xmax-this.xmin)*this.s} ${(this.ymax-this.ymin)*this.s}`);
+    this.gGrid=el('g',{},svg);this.g=el('g',{},svg);this.drawGrid();
+  }
+  X(x){return(x-this.xmin)*this.s}
+  Y(y){return(this.ymax-y)*this.s}
+  clear(){this.g.replaceChildren();}
+  drawGrid(){
+    const g=this.gGrid,W=this.X(this.xmax),H=this.Y(this.ymin);
+    for(let x=this.xmin;x<=this.xmax;x++)el('line',{x1:this.X(x),y1:0,x2:this.X(x),y2:H,class:x===0?'ax':'gl'},g);
+    for(let y=this.ymin;y<=this.ymax;y++)el('line',{x1:0,y1:this.Y(y),x2:W,y2:this.Y(y),class:y===0?'ax':'gl'},g);
+    for(let x=this.xmin+1;x<this.xmax;x++)if(x&&x%2===0)el('text',{x:this.X(x),y:this.Y(0)+15,class:'tk','text-anchor':'middle'},g).textContent=num(x);
+    for(let y=this.ymin+1;y<this.ymax;y++)if(y&&y%2===0)el('text',{x:this.X(0)-6,y:this.Y(y)+4,class:'tk','text-anchor':'end'},g).textContent=num(y);
+    el('text',{x:this.X(0)-6,y:this.Y(0)+15,class:'tk','text-anchor':'end'},g).textContent='0';
+    el('text',{x:W-12,y:this.Y(0)-8,class:'axn'},g).textContent='x';
+    el('text',{x:this.X(0)+8,y:16,class:'axn'},g).textContent='y';
+  }
+  line(p,q,attrs={}){return el('line',Object.assign({x1:this.X(p.x),y1:this.Y(p.y),x2:this.X(q.x),y2:this.Y(q.y),'stroke-linecap':'round'},attrs),this.g);}
+  text(p,str,color,dx=0,dy=0,cls='small',anchor='middle'){const t=el('text',{x:this.X(p.x)+dx,y:this.Y(p.y)+dy,fill:color,class:cls,'text-anchor':anchor},this.g);t.textContent=str;return t;}
+  dot(p,color,r=5,label,ldx=12,ldy=-10){el('circle',{cx:this.X(p.x),cy:this.Y(p.y),r,fill:color},this.g);if(label)this.text(p,label,color,ldx,ldy,'pl');}
+  arrow(p,q,color,o={}){
+    const g=el('g',{opacity:o.op??1},this.g);
+    const x1=this.X(p.x),y1=this.Y(p.y),x2=this.X(q.x),y2=this.Y(q.y);
+    const dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy),w=o.w||3.5;
+    if(L<3){el('circle',{cx:x1,cy:y1,r:w+2,fill:color},g);return g;}
+    const ux=dx/L,uy=dy/L,h=Math.min(11+w*1.6,L*.7),hw=h*.46,bx=x2-ux*h,by=y2-uy*h;
+    el('line',{x1,y1,x2:bx+ux*2,y2:by+uy*2,stroke:color,'stroke-width':w,'stroke-linecap':'round','stroke-dasharray':o.dash||'none'},g);
+    el('polygon',{points:`${x2},${y2} ${bx-uy*hw},${by+ux*hw} ${bx+uy*hw},${by-ux*hw}`,fill:color},g);
+    if(o.label){
+      let nx=-uy,ny=ux;const mx=(x1+x2)/2,my=(y1+y2)/2;
+      if(o.away){const ax=this.X(o.away.x)-mx,ay=this.Y(o.away.y)-my;if(ax*nx+ay*ny>0){nx=-nx;ny=-ny;}}
+      else if(o.side===-1){nx=-nx;ny=-ny;}
+      const off=o.loff||(20+Math.abs(nx)*6);
+      this.vlabel(mx+nx*off,my+ny*off,o.label,color,g);
+    }
+    return g;
+  }
+  vlabel(x,y,label,color,parent){
+    const t=el('text',{x,y:y+7,fill:color,'text-anchor':'middle',class:'vl'},parent||this.g);t.textContent=label;
+    try{
+      const n=label.length;let i=0;
+      while(i<n){
+        if(/[A-Za-z]/.test(label[i])){let j=i;while(j+1<n&&/[A-Za-z]/.test(label[j+1]))j++;
+          const b1=t.getExtentOfChar(i),b2=t.getExtentOfChar(j);const grp=label.slice(i,j+1);
+          let xa=b1.x+1,xb=b2.x+b2.width;if(xb-xa<11){const c=(xa+xb)/2;xa=c-5.5;xb=c+5.5;}
+          const yy=b1.y+(/[A-Z]/.test(grp)?-1:4);
+          el('line',{x1:xa,y1:yy,x2:xb-4,y2:yy,stroke:color,'stroke-width':1.7},parent||this.g);
+          el('polygon',{points:`${xb+1},${yy} ${xb-5},${yy-3.6} ${xb-5},${yy+3.6}`,fill:color},parent||this.g);
+          i=j+1;}else i++;
+      }
+    }catch(e){}
+  }
+  handle(p,key,color){el('circle',{cx:this.X(p.x),cy:this.Y(p.y),r:14,class:'handle','data-key':key,style:`color:${color}`},this.g);}
+  star(p){const cx=this.X(p.x),cy=this.Y(p.y);let pts='';for(let i=0;i<10;i++){const r=i%2?6.5:15,a=-Math.PI/2+i*Math.PI/5;pts+=`${cx+r*Math.cos(a)},${cy+r*Math.sin(a)} `;}
+    el('circle',{cx,cy,r:20,fill:'rgba(242,214,117,.12)'},this.g);el('polygon',{points:pts,fill:C.yellow,class:'star'},this.g);}
+  ship(p,dir){const a=Math.atan2(-dir.y,dir.x)*180/Math.PI;const g=el('g',{transform:`translate(${this.X(p.x)},${this.Y(p.y)}) rotate(${a})`},this.g);
+    el('polygon',{points:'-13,-5 -20,0 -13,5',fill:C.coral},g);
+    el('polygon',{points:'17,0 -11,-11 -6,0 -11,11',fill:C.chalk,stroke:'#17302a','stroke-width':1.5},g);
+    el('circle',{cx:3,cy:0,r:3.2,fill:C.blue},g);}
+  toUnits(e){const r=this.svg.getBoundingClientRect(),vb=this.svg.viewBox.baseVal;return P((e.clientX-r.left)/r.width*vb.width/this.s+this.xmin,this.ymax-(e.clientY-r.top)/r.height*vb.height/this.s);}
+  snap(p){return P(clamp(Math.round(p.x),this.xmin,this.xmax),clamp(Math.round(p.y),this.ymin,this.ymax));}
+}
+
+/* ===================== УЧИ: анимације ===================== */
+const LB=new Board($('lsvg'));
+const O1=P(-3,-3),E0=P(-6,0),E1=P(4,-1),OS=P(0,0);
+const LS={tab:'vec',A:P(-4,-2),B:P(2,2),a:P(4,1),b:P(1,3),ea:P(3,2),off:P(0,0),sa:P(2,1),k:2,mode:'tri',p:0,drag:null};
+
+const R={
+  vec(){
+    const A=LS.A,Bp=LS.B,v=sub(Bp,A);
+    if(v.x||v.y){
+      const d=mul(v,30/len(v));
+      LB.line(sub(A,d),add(A,d),{stroke:C.dim,'stroke-width':2,'stroke-dasharray':'2 8'});
+      if(v.x&&v.y){const K=P(Bp.x,A.y);
+        LB.line(A,K,{stroke:C.blue,'stroke-width':2,'stroke-dasharray':'6 5'});
+        LB.line(K,Bp,{stroke:C.coral,'stroke-width':2,'stroke-dasharray':'6 5'});
+        LB.text(lerp(A,K,.5),num(v.x),C.blue,0,v.y>0?20:-10);
+        LB.text(lerp(K,Bp,.5),num(v.y),C.coral,v.x>0?16:-16,4);
+        LB.arrow(A,Bp,C.yellow,{w:4.5,label:'AB',away:K});
+      }else LB.arrow(A,Bp,C.yellow,{w:4.5,label:'AB'});
+    }
+    LB.dot(A,C.chalk,5,'A',-14,-10);LB.dot(Bp,C.yellow,4,'B',14,-12);
+    LB.handle(A,'A',C.chalk);LB.handle(Bp,'B',C.yellow);
+  },
+  eq(){
+    const a=LS.ea,C0=add(E0,LS.off);
+    if(LS.off.x||LS.off.y)LB.line(E0,C0,{stroke:C.dim,'stroke-width':2,'stroke-dasharray':'2 7'});
+    LB.arrow(E1,sub(E1,a),C.coral,{w:4,label:'−a',side:-1});
+    if(LS.off.x||LS.off.y)LB.arrow(C0,add(C0,a),C.mint,{w:4,label:'a'});
+    LB.arrow(E0,add(E0,a),C.yellow,{w:4.5,label:'a'});
+    LB.dot(E0,C.yellow,4);LB.handle(add(E0,a),'ea',C.yellow);
+  },
+  add(){
+    const a=LS.a,b=LS.b,O=O1,p=LS.p,q1=clamp(p/.5,0,1),q2=clamp((p-.5)/.5,0,1),r=add(a,b);
+    if(LS.mode==='par'&&p>0){
+      const Bc=add(O,mul(a,q1)),Ac=add(O,mul(b,q1));
+      LB.arrow(Ac,add(Ac,a),C.yellow,{w:3,dash:'7 6',op:.6});
+      LB.arrow(Bc,add(Bc,b),C.blue,{w:3,dash:'7 6',op:.6});
+    }else if(p>0){const Bc=add(O,mul(a,q1));LB.arrow(Bc,add(Bc,b),C.blue,{w:3.5,dash:'7 6',op:.85,label:q1>.98?'b':'',away:O});}
+    if(q2>0)LB.arrow(O,add(O,mul(r,q2)),C.mint,{w:5,label:q2>.98?'a + b':'',side:LS.mode==='par'?1:-1,away:LS.mode==='tri'?add(O,a):null});
+    LB.arrow(O,add(O,a),C.yellow,{w:4.5,label:'a',away:add(O,b)});
+    LB.arrow(O,add(O,b),C.blue,{w:4.5,label:'b',away:add(O,a)});
+    LB.dot(O,C.chalk,5,'O',-14,16);
+    LB.handle(add(O,a),'a',C.yellow);LB.handle(add(O,b),'b',C.blue);
+  },
+  sub(){
+    const a=LS.a,b=LS.b,O=O1,p=LS.p,q1=clamp(p/.34,0,1),q2=clamp((p-.34)/.33,0,1),q3=clamp((p-.67)/.33,0,1),r=sub(a,b);
+    if(q3>.98)LB.arrow(add(O,b),add(O,a),C.purple,{w:2.5,dash:'5 6',op:.75});
+    if(p>0){const base=add(O,mul(a,q2)),w=mul(b,1-2*q1);LB.arrow(base,add(base,w),C.coral,{w:3.5,dash:'7 6',op:.9,label:q1>.98?'−b':'',away:O});}
+    if(q3>0)LB.arrow(O,add(O,mul(r,q3)),C.purple,{w:5,label:q3>.98?'a − b':'',away:add(O,a)});
+    LB.arrow(O,add(O,a),C.yellow,{w:4.5,label:'a',away:add(O,b)});
+    LB.arrow(O,add(O,b),C.blue,{w:4.5,label:'b',away:add(O,a)});
+    LB.dot(O,C.chalk,5,'O',-14,16);
+    LB.handle(add(O,a),'a',C.yellow);LB.handle(add(O,b),'b',C.blue);
+  },
+  scal(){
+    const a=LS.sa,k=LS.k,ka=mul(a,k);
+    if(a.x||a.y){const d=mul(a,30/len(a));LB.line(sub(OS,d),add(OS,d),{stroke:C.dim,'stroke-width':2,'stroke-dasharray':'2 8'});}
+    LB.arrow(OS,add(OS,ka),C.mint,{w:7,op:.8,label:(k===-1?'−':num(k)+'·')+'a',side:-1,loff:28});
+    LB.arrow(OS,add(OS,a),C.yellow,{w:3.5,label:'a',side:1});
+    LB.dot(OS,C.chalk,4);LB.handle(add(OS,a),'sa',C.yellow);
+    el('rect',{x:12,y:12,width:150,height:46,rx:12,fill:'rgba(0,0,0,.35)',stroke:'rgba(143,227,192,.4)'},LB.g);
+    const kt=el('text',{x:28,y:44,fill:C.mint,class:'kboard'},LB.g);kt.textContent='k = '+num(k);
+  }
+};
+
+const INFO={
+  vec(){
+    const A=LS.A,Bp=LS.B,v=sub(Bp,A),n=v.x*v.x+v.y*v.y;
+    let ang=Math.atan2(v.y,v.x)*180/Math.PI;ang=((ang%180)+180)%180;
+    return `<h3>Вектор ${V('AB')}</h3>
+    <p class="note">Вектор је <b>усмерена дуж</b>: има почетак A и крај B. Одређен је са три ствари: <b class="c-y">интензитетом</b>, <b class="c-y">правцем</b> и <b class="c-y">смером</b>.</p>
+    <div class="kv"><span>Почетак, крај</span><b>A${pair(A)}, B${pair(Bp)}</b></div>
+    <div class="kv"><span>Координате</span><b>${V('AB')} = ${pair(v)}</b></div>
+    <div class="kv"><span>Интензитет</span><b>|${V('AB')}| = ${lenStr(v)}</b></div>
+    <div class="kv"><span>Правац</span><b>${n?'права AB ('+num(+ang.toFixed(1))+'° са x-осом)':'није одређен'}</b></div>
+    <div class="kv"><span>Смер</span><b>${n?'од A ка B':'није одређен'}</b></div>
+    <div class="formula">${V('AB')} = (x<sub>B</sub> − x<sub>A</sub>, y<sub>B</sub> − y<sub>A</sub>)<br>|${V('AB')}| = √(x² + y²)</div>
+    ${n?'':`<p class="note c-c">A = B, па је ово <b>нула вектор</b> ${V('0')}: интензитет му је 0, а правац и смер нису одређени.</p>`}
+    <p class="tip">Превлачи тачке A и B по мрежи. Испрекидана права је правац вектора.</p>`;
+  },
+  eq(){
+    const a=LS.ea;
+    return `<h3>Једнаки и супротни вектори</h3>
+    <div class="kv"><span class="c-y">${V('a')}</span><b>${pair(a)}</b></div>
+    <div class="kv"><span class="c-c">−${V('a')}</span><b>${pair(mul(a,-1))}</b></div>
+    <div class="kv"><span>Интензитет</span><b>|${V('a')}| = |−${V('a')}| = ${lenStr(a)}</b></div>
+    <p class="note"><b class="c-m">Једнаки вектори</b> имају исти интензитет, правац и смер. Кад вектор транслирамо (паралелно померимо), он остаје исти вектор.</p>
+    <p class="note"><b class="c-c">Супротан вектор</b> има исти интензитет и правац, али супротан смер. Координате су му супротни бројеви.</p>
+    <div class="formula">${V('a')} + (−${V('a')}) = ${V('0')}</div>
+    <p class="tip">Превлачи крај вектора ${V('a')}, па кликни „Транслирај”.</p>`;
+  },
+  add(){
+    const a=LS.a,b=LS.b,r=add(a,b);
+    const rule=LS.mode==='tri'
+      ?`<b class="c-y">Правило троугла:</b> вектор ${V('b')} транслирамо тако да почиње тамо где се ${V('a')} завршава. Збир иде од почетка ${V('a')} до краја ${V('b')}.`
+      :`<b class="c-y">Правило паралелограма:</b> оба вектора крећу из исте тачке O. Допунимо их до паралелограма, а збир је дијагонала из тачке O.`;
+    return `<h3>Сабирање вектора</h3>
+    <div class="kv"><span class="c-y">${V('a')}</span><b>${pair(a)}</b></div>
+    <div class="kv"><span class="c-b">${V('b')}</span><b>${pair(b)}</b></div>
+    <div class="kv"><span class="c-m">${V('a')} + ${V('b')}</span><b>${pair(r)}</b></div>
+    <div class="formula">(${num(a.x)} + ${pr(b.x)}, ${num(a.y)} + ${pr(b.y)}) = ${pair(r)}</div>
+    <p class="note">${rule}</p>
+    <p class="note">Важи ${V('a')} + ${V('b')} = ${V('b')} + ${V('a')}.</p>
+    <p class="tip">Превлачи крајеве вектора, па покрени анимацију.</p>`;
+  },
+  sub(){
+    const a=LS.a,b=LS.b,r=sub(a,b);
+    return `<h3>Одузимање вектора</h3>
+    <div class="kv"><span class="c-y">${V('a')}</span><b>${pair(a)}</b></div>
+    <div class="kv"><span class="c-b">${V('b')}</span><b>${pair(b)}</b></div>
+    <div class="kv"><span class="c-p">${V('a')} − ${V('b')}</span><b>${pair(r)}</b></div>
+    <div class="formula">${V('a')} − ${V('b')} = ${V('a')} + (−${V('b')})<br>(${num(a.x)} − ${pr(b.x)}, ${num(a.y)} − ${pr(b.y)}) = ${pair(r)}</div>
+    <p class="note">Одузети ${V('b')} значи <b>додати супротан вектор</b> −${V('b')}. Анимација: ${V('b')} се обрне, надовеже на ${V('a')}, па се нацрта разлика.</p>
+    <p class="note">Кад ${V('a')} и ${V('b')} крећу из исте тачке, ${V('a')} − ${V('b')} <b class="c-p">спаја крај вектора ${V('b')} са крајем вектора ${V('a')}</b> (испрекидано).</p>`;
+  },
+  scal(){
+    const a=LS.sa,k=LS.k,ka=mul(a,k),ak=Math.abs(k);
+    const dir=k>0?'исти као код '+V('a'):k<0?'супротан од '+V('a'):'није одређен (нула вектор)';
+    const sz=k===0?'дужина 0':ak>1?'дужи од '+V('a'):ak<1?'краћи од '+V('a'):'исте дужине као '+V('a');
+    return `<h3>Множење вектора бројем</h3>
+    <div class="kv"><span>k</span><b class="c-y">${num(k)}</b></div>
+    <div class="kv"><span class="c-y">${V('a')}</span><b>${pair(a)}</b></div>
+    <div class="kv"><span class="c-m">k·${V('a')}</span><b>${pair(ka)}</b></div>
+    <div class="kv"><span>Смер</span><b>${dir}</b></div>
+    <div class="kv"><span>Дужина</span><b>${sz}</b></div>
+    <div class="formula">k·(x, y) = (k·x, k·y)<br>|k·${V('a')}| = |k|·|${V('a')}|</div>
+    <p class="note">Вектори ${V('a')} и k·${V('a')} су увек <b>колинеарни</b> (истог правца). За k &gt; 0 смер се чува, за k &lt; 0 се обрће.</p>
+    <p class="tip">Помери клизач или превуци крај вектора ${V('a')}.</p>`;
+  }
+};
+
+function renderLearn(){LB.clear();R[LS.tab]();$('linfo').innerHTML=INFO[LS.tab]();}
+
+function renderControls(){
+  const c=$('lctrl');const t=LS.tab;
+  if(t==='vec'){
+    c.innerHTML=`<button class="btn" id="cSwap">Обрни смер</button><button class="btn ghost" id="cRnd">Насумично</button>`;
+    $('cSwap').onclick=()=>{const A0=LS.A,B0=LS.B;LA.run(700,p=>{LS.A=lerp(A0,B0,p);LS.B=lerp(B0,A0,p);renderLearn();},()=>{LS.A=B0;LS.B=A0;renderLearn();});};
+    $('cRnd').onclick=()=>{let A,Bp;do{A=P(ri(-7,7),ri(-5,5));Bp=P(ri(-7,7),ri(-5,5));}while(dist(A,Bp)<3);LS.A=A;LS.B=Bp;renderLearn();};
+  }else if(t==='eq'){
+    c.innerHTML=`<button class="btn" id="cMove">Транслирај</button><button class="btn ghost" id="cBack">Врати</button>`;
+    $('cMove').onclick=()=>{let T;let g=0;do{T=P(ri(-7,7),ri(-5,5));g++;}while(g<300&&(!inB(add(T,LS.ea),.5)||dist(T,E0)<3||dist(add(T,mul(LS.ea,.5)),sub(E1,mul(LS.ea,.5)))<3||same(sub(T,E0),LS.off)));
+      const o0=LS.off,o1=sub(T,E0);LA.run(1100,p=>{LS.off=lerp(o0,o1,p);renderLearn();});};
+    $('cBack').onclick=()=>{const o0=LS.off;LA.run(600,p=>{LS.off=lerp(o0,P(0,0),p);renderLearn();});};
+  }else if(t==='add'||t==='sub'){
+    c.innerHTML=(t==='add'?`<div class="seg"><button data-m="tri" class="${LS.mode==='tri'?'on':''}">Правило троугла</button><button data-m="par" class="${LS.mode==='par'?'on':''}">Паралелограм</button></div>`:'')+
+      `<button class="btn" id="cPlay">▶ Покрени анимацију</button><button class="btn ghost" id="cReset">Поништи</button>`;
+    c.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{LS.mode=b.dataset.m;LA.cancel();LS.p=0;renderControls();renderLearn();});
+    $('cPlay').onclick=()=>{LA.cancel();LS.p=0;LA.run(t==='add'?2600:3400,p=>{LS.p=p;renderLearn();},null,true);};
+    $('cReset').onclick=()=>{LA.cancel();LS.p=0;renderLearn();};
+  }else if(t==='scal'){
+    c.innerHTML=`<div class="kpick">
+        <div class="kread"><span>k =</span><output id="kOut">${num(LS.k)}</output>
+          <button class="kstep" data-ks="-0.5" aria-label="смањи k">−</button><button class="kstep" data-ks="0.5" aria-label="повећај k">+</button></div>
+        <input type="range" id="cK" min="-3" max="3" step="0.5" value="${LS.k}">
+        <div class="ticks">${[-3,-2,-1,0,1,2,3].map(v=>`<span>${num(v)}</span>`).join('')}</div>
+      </div>
+      <button class="btn" id="cAnim">▶ Анимирај k од −3 до 3</button>`;
+    const sl=$('cK');
+    const setK=(k,stop=true)=>{if(stop)LA.cancel();LS.k=k;sl.value=k;$('kOut').textContent=num(k);
+      $('kOut').className=k>0?'pos':k<0?'neg':'zero';
+renderLearn();};
+    sl.oninput=()=>setK(+sl.value);
+    c.querySelectorAll('[data-ks]').forEach(b=>b.onclick=()=>setK(clamp(LS.k+(+b.dataset.ks),-3,3)));
+    $('cAnim').onclick=()=>{LA.run(4200,p=>setK(Math.round((-3+6*p)*10)/10,false),null,true);};
+    setK(LS.k,false);
+  }
+}
+
+document.querySelectorAll('#ltabs .tab').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('#ltabs .tab').forEach(x=>x.classList.toggle('on',x===b));
+  LA.cancel();LS.tab=b.dataset.tab;LS.p=(LS.tab==='add'||LS.tab==='sub')?0:1;renderControls();renderLearn();
+});
+
+// превлачење ручица
+LB.svg.addEventListener('pointerdown',e=>{const k=e.target.closest('[data-key]');if(!k)return;LS.drag=k.dataset.key;LB.svg.setPointerCapture(e.pointerId);e.preventDefault();});
+LB.svg.addEventListener('pointermove',e=>{
+  if(!LS.drag)return;const p=LB.snap(LB.toUnits(e)),k=LS.drag;
+  if(k==='A'||k==='B'){if(LA)LA.cancel();LS[k]=p;}
+  else if(k==='a'||k==='b'){const v=sub(p,O1);LS[k]=P(clamp(v.x,-5,8),clamp(v.y,-3,8));}
+  else if(k==='ea'){const v=sub(p,E0);LS.ea=P(clamp(v.x,-2,3),clamp(v.y,-4,4));}
+  else if(k==='sa'){const v=sub(p,OS);LS.sa=P(clamp(v.x,-2,2),clamp(v.y,-2,2));}
+  renderLearn();
+});
+['pointerup','pointercancel'].forEach(ev=>LB.svg.addEventListener(ev,()=>{LS.drag=null;}));
+
+/* ===================== ИГРАЈ ===================== */
+const GB=new Board($('gsvg'));
+const MODES=[
+  {id:'mixed',ic:'✦',name:'Мешано',desc:'10 различитих задатака, од лакших ка тежим. Најбоље за проверу знања.',feat:true},
+  {id:'draw',ic:'↗',name:'Цртање вектора',desc:'Нацртај вектор са датим координатама.'},
+  {id:'coords',ic:'#',name:'Координате и интензитет',desc:'Очитај координате вектора и израчунај његову дужину.'},
+  {id:'choice',ic:'⇄',name:'Једнаки и супротни',desc:`Препознај једнак, супротан вектор и вектор 2${V('a')}.`},
+  {id:'add',ic:'+',name:'Сабирање',desc:`Нацртај ${V('a')} + ${V('b')} правилом троугла.`},
+  {id:'sub',ic:'−',name:'Одузимање',desc:`Нацртај ${V('a')} − ${V('b')} = ${V('a')} + (−${V('b')}).`},
+  {id:'scalar',ic:'×',name:'Множење бројем',desc:'Продужи, скрати или обрни вектор.'},
+  {id:'mission',ic:'🚀',name:'Свемирска мисија',desc:`Доведи брод до звезде: m·${V('u')} + n·${V('v')}.`},
+];
+const MIXED=['draw','coords','choice','add','len','sub','scalar','choice','add','mission'];
+let G=null;
+
+function rv(xr,yr,minL=2){let v;do{v=P(ri(-xr,xr),ri(-yr,yr));}while(Math.abs(v.x)+Math.abs(v.y)<minL);return v;}
+const steps=(n,pos,neg)=>n===0?'':n>0?`${n} ${n===1?'поље':'поља'} ${pos}`:`${-n} ${n===-1?'поље':'поља'} ${neg}`;
+const moveStr=v=>[steps(v.x,'удесно','улево'),steps(v.y,'горе','доле')].filter(Boolean).join(' и ');
+
+const GEN={
+  draw(){
+    let v,A;do{v=rv(5,4,2);A=P(ri(-7,7),ri(-5,5));}while(!inB(add(A,v),.5));
+    const T=add(A,v);
+    return{tag:'Цртање вектора',kind:'draw',start:A,startName:'A',answer:T,maxTries:2,
+      prompt:`Нацртај вектор ${V('v')} = ${pair(v)} са почетком у тачки A.`,
+      hint:'Прва координата каже колико идеш лево-десно, друга колико горе-доле.',
+      explain:`Из тачке A иди ${moveStr(v)}. Крај вектора је у тачки ${pair(T)}.`,
+      draw(){},solution(b){b.arrow(A,T,C.green,{w:4,dash:'9 6',label:'v'});}};
+  },
+  coords(){
+    let v,A;do{v=rv(6,5,2);A=P(ri(-7,7),ri(-5,5));}while(!inB(add(A,v),.5));
+    const Bp=add(A,v);
+    return{tag:'Координате',kind:'num',fields:[`${V('AB')} = (`,', ',')'],answer:[v.x,v.y],maxTries:2,
+      prompt:`Очитај координате вектора ${V('AB')}.`,
+      hint:'Од A до B: колико поља десно (+) или лево (−), и колико горе (+) или доле (−)?',
+      explain:`${V('AB')} = (x<sub>B</sub> − x<sub>A</sub>, y<sub>B</sub> − y<sub>A</sub>) = (${num(Bp.x)} − ${pr(A.x)}, ${num(Bp.y)} − ${pr(A.y)}) = ${pair(v)}.`,
+      draw(b){b.arrow(A,Bp,C.yellow,{w:4.5,label:'AB',side:-1});b.dot(A,C.chalk,5,'A',-14,-10);b.text(Bp,'B',C.yellow,14,-12,'pl');},
+      solution(b){if(v.x&&v.y){const K=P(Bp.x,A.y);b.line(A,K,{stroke:C.green,'stroke-width':2.5,'stroke-dasharray':'6 5'});b.line(K,Bp,{stroke:C.green,'stroke-width':2.5,'stroke-dasharray':'6 5'});
+        b.text(lerp(A,K,.5),num(v.x),C.green,0,v.y>0?20:-10);b.text(lerp(K,Bp,.5),num(v.y),C.green,v.x>0?16:-16,4);}}};
+  },
+  len(){
+    const base=pick([[3,4],[4,3],[6,8],[8,6],[0,5],[5,0],[4,0],[0,4],[6,0]]);
+    let v,A;do{v=P(base[0]*pick([1,-1]),base[1]*pick([1,-1]));A=P(ri(-8,8),ri(-6,6));}while(!inB(add(A,v)));
+    const Bp=add(A,v),L=len(v);
+    return{tag:'Интензитет',kind:'num',fields:[`|${V('AB')}| = `],answer:[L],maxTries:2,
+      prompt:`Колики је интензитет (дужина) вектора ${V('AB')}?`,
+      hint:`Прво очитај координате, па примени |${V('AB')}| = √(x² + y²).`,
+      explain:`${V('AB')} = ${pair(v)}, па је |${V('AB')}| = √(${pr(v.x)}² + ${pr(v.y)}²) = √${v.x*v.x+v.y*v.y} = ${num(L)}.`,
+      draw(b){b.arrow(A,Bp,C.yellow,{w:4.5,label:'AB',side:-1});b.dot(A,C.chalk,5,'A',-14,-10);b.text(Bp,'B',C.yellow,14,-12,'pl');},
+      solution(b){if(v.x&&v.y){const K=P(Bp.x,A.y);b.line(A,K,{stroke:C.green,'stroke-width':2.5,'stroke-dasharray':'6 5'});b.line(K,Bp,{stroke:C.green,'stroke-width':2.5,'stroke-dasharray':'6 5'});
+        b.text(lerp(A,K,.5),num(Math.abs(v.x)),C.green,0,v.y>0?20:-10);b.text(lerp(K,Bp,.5),num(Math.abs(v.y)),C.green,v.x>0?16:-16,4);}}};
+  },
+  add(){return genAB(1);},
+  sub(){return genAB(-1);},
+  scalar(){
+    for(let t=0;t<600;t++){
+      const k=pick([2,3,-1,-2,0.5,-0.5,-3]);let a;
+      if(Math.abs(k)===.5){a=P(pick([-4,-2,0,2,4]),pick([-4,-2,0,2,4]));if(!a.x&&!a.y)continue;}
+      else{a=rv(Math.floor(6/Math.abs(k)),Math.floor(5/Math.abs(k)),Math.abs(k)>=3?1:2);}
+      const r=mul(a,k),Pa=P(ri(-7,7),ri(-5,5)),S=P(ri(-7,7),ri(-5,5));
+      if(!inB(add(Pa,a),.5)||!inB(add(S,r),.5))continue;
+      if(dist(add(Pa,mul(a,.5)),add(S,mul(r,.5)))<4.5||same(S,Pa))continue;
+      const kp=k===-1?'−':num(k)+'·';
+      return{tag:'Множење бројем',kind:'draw',start:S,startName:'P',answer:add(S,r),maxTries:2,
+        prompt:`Нацртај вектор ${kp}${V('a')} са почетком у тачки P.`,
+        hint:k<0?`Број је негативан: смер се обрће.`:`Помножи обе координате вектора ${V('a')} бројем ${num(k)}.`,
+        explain:`${V('a')} = ${pair(a)}, па је ${kp}${V('a')} = (${num(k)}·${pr(a.x)}, ${num(k)}·${pr(a.y)}) = ${pair(r)}. ${k<0?'Смер је супротан од '+V('a')+'.':'Смер је исти као код '+V('a')+'.'}`,
+        draw(b){b.arrow(Pa,add(Pa,a),C.yellow,{w:4.5,label:'a'});b.dot(Pa,C.yellow,4);},
+        solution(b){b.arrow(S,add(S,r),C.green,{w:4,dash:'9 6',label:(k===-1?'−':num(k)+'·')+'a',side:-1});}};
+    }
+    return GEN.draw();
+  },
+  choice(){
+    const kind=pick(['eq','opp','dbl']);
+    let a;do{a=P(ri(-2,2),ri(-2,2));}while(Math.abs(a.x)+Math.abs(a.y)<2);
+    const neg=mul(a,-1),rot=P(-a.y,a.x),swp=P(a.y,a.x),two=mul(a,2);
+    let correct,pool;
+    if(kind==='eq'){correct=a;pool=[neg,rot,two,P(a.x+1,a.y),P(a.x,a.y-1),swp,mul(rot,-1)];}
+    else if(kind==='opp'){correct=neg;pool=[a,mul(a,-2),rot,mul(rot,-1),P(-a.x,a.y),P(a.x,-a.y),swp];}
+    else{correct=two;pool=[a,mul(a,-2),mul(rot,2),P(2*a.x,a.y),P(a.x,2*a.y),add(a,P(1,1))];}
+    const fit=v=>Math.abs(v.x)<=4&&Math.abs(v.y)<=4&&(v.x||v.y);
+    const ds=[];shuffle(pool).forEach(v=>{if(fit(v)&&!same(v,correct)&&!ds.some(d=>same(d,v)))ds.push(v);});
+    const cands=shuffle([correct,...ds.slice(0,3)]);
+    const names=['p','q','r','s'];
+    const slots=shuffle([P(0,3),P(5,3),P(-5,-3),P(0,-3),P(5,-3)]).slice(0,4);
+    const refC=P(-5,3);
+    const placed=cands.map((v,i)=>({v,name:names[i],S:P(slots[i].x-Math.trunc(v.x/2),slots[i].y-Math.trunc(v.y/2))}));
+    const right=placed.find(o=>same(o.v,correct));
+    const Q={eq:`Који вектор је <b>једнак</b> вектору ${V('a')}?`,opp:`Који вектор је <b>супротан</b> вектору ${V('a')}?`,dbl:`Који вектор је једнак вектору 2${V('a')}?`}[kind];
+    const E={eq:`Једнаки вектори имају исте координате: ${V('a')} = ${pair(a)}. То је вектор ${V(right.name)}.`,
+             opp:`Супротан вектор има супротне координате: −${V('a')} = ${pair(neg)}. То је вектор ${V(right.name)}.`,
+             dbl:`2${V('a')} = (2·${pr(a.x)}, 2·${pr(a.y)}) = ${pair(two)}: исти смер, двоструко дужи. То је вектор ${V(right.name)}.`}[kind];
+    const Sa=P(refC.x-Math.trunc(a.x/2),refC.y-Math.trunc(a.y/2));
+    return{tag:'Препознавање',kind:'choice',options:names.slice(0,placed.length),correct:right.name,maxTries:2,prompt:Q,
+      hint:'Упореди координате: колико поља лево-десно и горе-доле иде сваки вектор?',explain:E,
+      draw(b){
+        el('rect',{x:b.X(-8)+6,y:b.Y(6)+6,width:b.s*5.5-12,height:b.s*6-12,rx:14,fill:'rgba(242,214,117,.06)',stroke:'rgba(242,214,117,.35)','stroke-dasharray':'5 5'},b.g);
+        b.arrow(Sa,add(Sa,a),C.yellow,{w:5,label:'a'});
+        placed.forEach(o=>b.arrow(o.S,add(o.S,o.v),C.chalk,{w:4,label:o.name}));
+      },
+      solution(b){b.arrow(right.S,add(right.S,right.v),C.green,{w:5,label:right.name});}};
+  },
+  mission(){
+    for(let t=0;t<2000;t++){
+      const u=rv(3,3,1),v=rv(3,3,1);if(u.x*v.y-u.y*v.x===0)continue;
+      const m=ri(-3,3),n=ri(-3,3);if(m===0||n===0)continue;
+      const S=P(ri(-7,7),ri(-5,5)),M=add(S,mul(u,m)),T=add(M,mul(v,n));
+      if(!inB(M)||!inB(T,.5)||dist(S,T)<4)continue;
+      return{tag:'Свемирска мисија',kind:'mission',u,v,S,T,m,n,maxTries:3,
+        prompt:`Брод има два мотора. Мотор ${V('u')} га помера за ${V('u')}, а мотор ${V('v')} за ${V('v')}. Колико пута треба упалити сваки мотор да брод стигне до звезде? <span style="color:var(--muted);font-size:15px">Негативан број значи паљење уназад.</span>`,
+        hint:`Вектор од брода до звезде је ${pair(sub(T,S))}. Тражиш m и n тако да важи m·${V('u')} + n·${V('v')} = ${pair(sub(T,S))}.`,
+        explain:`Тачно је m = ${m}, n = ${n}: ${num(m)}·${pair(u)} + ${pr(n)}·${pair(v)} = ${pair(sub(T,S))}, а то је баш вектор од брода до звезде.`,
+        draw(b){
+          b.star(T);
+          const sh=G.ship;
+          if(sh){sh.trail.forEach(s=>b.arrow(s.from,s.to,s.c,{w:3,op:.85}));if(sh.cur)b.arrow(sh.cur.from,sh.cur.to,sh.cur.c,{w:3});
+            b.dot(S,C.chalk,4);b.ship(sh.pos,sh.dir);}
+          else b.ship(S,P(0,1));
+        },
+        solution(b){const M2=add(S,mul(u,m));if(m)b.arrow(S,M2,C.green,{w:3.5,dash:'8 6',label:(m===1?'':m===-1?'−':num(m)+'·')+'u'});if(n)b.arrow(M2,T,C.green,{w:3.5,dash:'8 6',label:(n===1?'':n===-1?'−':num(n)+'·')+'v'});}};
+    }
+    return GEN.add();
+  }
+};
+
+function genAB(op){
+  for(let t=0;t<800;t++){
+    const a=rv(4,3,2),b=rv(4,3,2);if(same(a,b)||same(a,mul(b,-1)))continue;
+    const r=add(a,mul(b,op));if(Math.abs(r.x)+Math.abs(r.y)<1||Math.abs(r.x)>8||Math.abs(r.y)>6)continue;
+    const Pa=P(ri(-7,7),ri(-5,5)),Pb=P(ri(-7,7),ri(-5,5)),S=P(ri(-7,7),ri(-5,5));
+    if(!inB(add(Pa,a),.5)||!inB(add(Pb,b),.5)||!inB(add(S,r),.5))continue;
+    const ma=add(Pa,mul(a,.5)),mb=add(Pb,mul(b,.5)),ms=add(S,mul(r,.5));
+    if(dist(ma,mb)<4||dist(ma,ms)<4.5||dist(mb,ms)<4.5||same(S,Pa)||same(S,Pb))continue;
+    const T=add(S,r),opS=op>0?'+':'−';
+    return{tag:op>0?'Сабирање':'Одузимање',kind:'draw',start:S,startName:'P',answer:T,maxTries:2,
+      prompt:`Нацртај вектор ${V('a')} ${opS} ${V('b')} са почетком у тачки P.`,
+      hint:op>0?`Из P прво пређи пут вектора ${V('a')}, па одатле пут вектора ${V('b')}.`:`${V('a')} − ${V('b')} = ${V('a')} + (−${V('b')}): из P иди по ${V('a')}, па по вектору супротном од ${V('b')}.`,
+      explain:op>0?`${V('a')} + ${V('b')} = (${num(a.x)} + ${pr(b.x)}, ${num(a.y)} + ${pr(b.y)}) = ${pair(r)}. Надовежи ${V('b')} на крај ${V('a')} (правило троугла).`
+                  :`${V('a')} − ${V('b')} = (${num(a.x)} − ${pr(b.x)}, ${num(a.y)} − ${pr(b.y)}) = ${pair(r)}. На ${V('a')} надовежи −${V('b')} = ${pair(mul(b,-1))}.`,
+      draw(B){B.arrow(Pa,add(Pa,a),C.yellow,{w:4.5,label:'a'});B.arrow(Pb,add(Pb,b),C.blue,{w:4.5,label:'b'});B.dot(Pa,C.yellow,3.5);B.dot(Pb,C.blue,3.5);},
+      solution(B){const M=add(S,a);B.arrow(S,M,C.yellow,{w:3,dash:'6 6',op:.7});B.arrow(M,T,op>0?C.blue:C.coral,{w:3,dash:'6 6',op:.7,label:op>0?'b':'−b'});
+        B.arrow(S,T,C.green,{w:4.5,label:op>0?'a + b':'a − b',away:M});}};
+  }
+  return GEN.draw();
+}
+
+/* ---- ток игре ---- */
+function typeFor(i){if(G.mode==='mixed')return MIXED[i];if(G.mode==='coords')return i%2?'len':'coords';return G.mode;}
+function showScreen(s){$('gstart').hidden=s!=='start';$('ggame').hidden=s!=='game';$('gend').hidden=s!=='end';}
+function renderModes(){
+  $('modes').innerHTML=MODES.map(m=>{const best=store('vektori-best-'+m.id);return `<button class="mode${m.feat?' feat':''}" data-mode="${m.id}"><div class="ic">${m.ic}</div><h4>${m.name}</h4><p>${m.desc}</p>${best?`<div class="best">рекорд: ${best} поена</div>`:''}</button>`;}).join('');
+  document.querySelectorAll('.mode').forEach(b=>b.onclick=()=>newGame(b.dataset.mode));
+}
+function newGame(mode){G={mode,i:0,total:10,score:0,correct:0,streak:0,best:0};showScreen('game');nextTask();}
+function nextTask(){
+  GA.cancel();
+  if(G.i>=G.total)return endGame();
+  G.task=GEN[typeFor(G.i)]();G.tries=0;G.tip=null;G.done=false;G.showSol=false;G.ship=null;G.anim=false;G.drawing=false;
+  buildPanel();renderGame();hud();
+}
+function hud(){
+  $('hTask').innerHTML=`Задатак <b>${Math.min(G.i+1,G.total)}</b>/${G.total}`;
+  $('hScore').innerHTML=`Поени <b>${G.score}</b>`;
+  $('hStreak').innerHTML=`Низ <b>${G.streak}</b>${G.streak>=3?' 🔥':''}`;
+  $('hBar').style.width=(G.i+(G.done?1:0))/G.total*100+'%';
+}
+function renderGame(){
+  const t=G.task;GB.clear();t.draw(GB);
+  if(t.kind==='draw'){if(G.tip)GB.arrow(t.start,G.tip,C.chalk,{w:4.5});GB.dot(t.start,C.chalk,6,t.startName,-15,-10);}
+  if(G.showSol)t.solution(GB);
+}
+function buildPanel(){
+  const t=G.task;let inp='';
+  if(t.kind==='draw')inp=`<p class="tip" style="margin-top:0">Кликни или превуци прстом/мишем до тачке мреже у којој се вектор завршава.</p>
+    <div class="ctrl"><button class="btn" id="bCheck">Провери</button><button class="btn ghost" id="bClear">Обриши</button></div>`;
+  else if(t.kind==='num'){
+    let h='';t.fields.forEach((f,i)=>{h+=`<span>${f}</span>`;if(i<t.answer.length)h+=`<input inputmode="decimal" autocomplete="off" data-i="${i}">`;});
+    inp=`<div class="numrow">${h}</div><div class="ctrl"><button class="btn" id="bCheck">Провери</button></div>`;
+  }else if(t.kind==='choice')inp=`<div class="choices">${t.options.map(o=>`<button class="choice" data-o="${o}">${V(o)}</button>`).join('')}</div>`;
+  else if(t.kind==='mission')inp=`<div class="engines">
+      <div class="eng">${mini(t.u,C.blue)}<div class="lbl c-b">${V('u')} = ${pair(t.u)}</div><div class="stepper"><button data-s="m" data-d="-1">−</button><output id="oM">0</output><button data-s="m" data-d="1">+</button></div><div class="tip" style="margin-top:4px">m</div></div>
+      <div class="eng">${mini(t.v,C.purple)}<div class="lbl c-p">${V('v')} = ${pair(t.v)}</div><div class="stepper"><button data-s="n" data-d="-1">−</button><output id="oN">0</output><button data-s="n" data-d="1">+</button></div><div class="tip" style="margin-top:4px">n</div></div>
+    </div><div class="ctrl"><button class="btn" id="bLaunch">🚀 Лансирај</button><span class="tip" style="margin:0">Покушаја: ${t.maxTries}</span></div>`;
+  $('gpanel').innerHTML=`<span class="tag">${t.tag}</span><p class="prompt">${t.prompt}</p><div id="gin">${inp}</div><div id="gfb" class="fb"></div><div id="gnext" class="ctrl"></div>`;
+  if($('bCheck'))$('bCheck').onclick=check;
+  if($('bClear'))$('bClear').onclick=()=>{if(G.done)return;G.tip=null;renderGame();};
+  $('gpanel').querySelectorAll('.numrow input').forEach((x,i,all)=>x.addEventListener('keydown',e=>{if(e.key==='Enter'){if(i<all.length-1)all[i+1].focus();else check();}}));
+  const first=$('gpanel').querySelector('.numrow input');if(first&&matchMedia('(pointer:fine)').matches)first.focus();
+  $('gpanel').querySelectorAll('.choice').forEach(b=>b.onclick=()=>{if(G.done||b.disabled)return;const ok=b.dataset.o===t.correct;if(!ok){b.classList.add('wrong');b.disabled=true;}submit(ok);
+    if(G.done)$('gpanel').querySelectorAll('.choice').forEach(x=>{x.disabled=true;if(x.dataset.o===t.correct)x.classList.add('right');});});
+  if(t.kind==='mission'){G.m=0;G.n=0;
+    $('gpanel').querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{if(G.done||G.anim)return;const k=b.dataset.s;G[k]=clamp(G[k]+(+b.dataset.d),-6,6);$(k==='m'?'oM':'oN').textContent=num(G[k]);});
+    $('bLaunch').onclick=launch;}
+}
+function mini(v,color){
+  const s=12,c=42;const x1=c-v.x*s/2,y1=c+v.y*s/2,x2=c+v.x*s/2,y2=c-v.y*s/2;let g='';
+  for(let i=6;i<=78;i+=12)g+=`<line x1="${i}" y1="0" x2="${i}" y2="84" stroke="rgba(232,239,233,.09)"/><line x1="0" y1="${i}" x2="84" y2="${i}" stroke="rgba(232,239,233,.09)"/>`;
+  const L=Math.hypot(x2-x1,y2-y1),ux=(x2-x1)/L,uy=(y2-y1)/L,h=9,bx=x2-ux*h,by=y2-uy*h;
+  return `<svg viewBox="0 0 84 84">${g}<line x1="${x1}" y1="${y1}" x2="${bx}" y2="${by}" stroke="${color}" stroke-width="3.2" stroke-linecap="round"/><polygon points="${x2},${y2} ${bx-uy*4.5},${by+ux*4.5} ${bx+uy*4.5},${by-ux*4.5}" fill="${color}"/></svg>`;
+}
+function fb(cls,html){const f=$('gfb');f.className='fb show '+cls;f.innerHTML=html;}
+function check(){
+  if(G.done)return;const t=G.task;
+  if(t.kind==='draw'){if(!G.tip)return fb('warn','Прво нацртај вектор: кликни на тачку мреже где треба да буде крај.');submit(same(G.tip,t.answer));}
+  else if(t.kind==='num'){
+    const vals=[...$('gpanel').querySelectorAll('.numrow input')].map(x=>parseFloat(x.value.trim().replace(',','.').replace('−','-')));
+    if(vals.some(isNaN))return fb('warn','Попуни сва поља бројевима.');
+    submit(vals.every((v,i)=>Math.abs(v-t.answer[i])<1e-6));
+  }
+}
+function submit(ok){
+  const t=G.task;
+  if(ok){const pts=(G.tries===0?100:50)+Math.min(G.streak,5)*10;G.score+=pts;G.correct++;G.streak++;G.done=true;
+    fb('ok',`<b class="c-g">Тачно! +${pts}</b>${G.streak>=3?' • низ '+G.streak+' 🔥':''}<br>${t.explain}`);}
+  else{G.tries++;G.streak=0;
+    if(G.tries>=t.maxTries){G.done=true;G.showSol=true;fb('bad',`<b class="c-c">Нетачно.</b> Решење је нацртано зеленом бојом.<br>${t.explain}`);}
+    else fb('warn',`<b class="c-y">Није тачно, покушај поново.</b> ${t.maxTries-G.tries>1?'(преостало '+(t.maxTries-G.tries)+' покушаја) ':''}<br>${t.hint}`);}
+  renderGame();hud();
+  if(G.done){const last=G.i>=G.total-1;$('gnext').innerHTML=`<button class="btn mint" id="bNext">${last?'Погледај резултат':'Следећи задатак →'}</button>`;
+    $('bNext').onclick=()=>{G.i++;nextTask();};$('bNext').focus({preventScroll:true});
+    $('gpanel').querySelectorAll('#gin button').forEach(b=>{if(!b.classList.contains('choice'))b.disabled=true;});}
+}
+function launch(){
+  const t=G.task;if(G.done||G.anim)return;
+  const st=[];for(let i=0;i<Math.abs(G.m);i++)st.push({v:mul(t.u,Math.sign(G.m)),c:C.blue});
+  for(let i=0;i<Math.abs(G.n);i++)st.push({v:mul(t.v,Math.sign(G.n)),c:C.purple});
+  if(!st.length)return fb('warn','Упали бар један мотор (m или n различито од 0).');
+  G.ship={pos:t.S,dir:st[0].v,trail:[],cur:null};G.anim=true;let i=0;
+  const go=()=>{
+    if(i>=st.length){G.anim=false;submit(same(G.ship.pos,t.T));return;}
+    const s=st[i++],from=G.ship.pos,to=add(from,s.v);G.ship.dir=s.v;
+    GA.run(380,p=>{G.ship.pos=lerp(from,to,p);G.ship.cur={from,to:G.ship.pos,c:s.c};renderGame();},()=>{G.ship.pos=to;G.ship.cur=null;G.ship.trail.push({from,to,c:s.c});renderGame();setTimeout(go,60);});
+  };go();
+}
+function endGame(){
+  const stars=G.correct>=9?3:G.correct>=7?2:G.correct>=5?1:0;
+  const key='vektori-best-'+G.mode,prev=+(store(key)||0),rec=G.score>prev;if(rec)store(key,String(G.score));
+  const msg=['Вежбај још мало, па пробај поново!','Добар почетак!','Одлично!','Сјајно, ти си мајстор вектора!'][stars];
+  const mname=MODES.find(m=>m.id===G.mode).name;
+  $('gend').innerHTML=`<div class="end"><div class="eyebrow">${mname}</div>
+    <div class="stars">${[0,1,2].map(i=>`<span class="${i<stars?'':'off'}">★</span>`).join('')}</div>
+    <h2>${msg}</h2><div class="big">${G.score}</div><div class="tip" style="font-size:15px">поена • тачно ${G.correct} од ${G.total}${rec?' • <b class="c-y">нови рекорд!</b>':prev?' • рекорд: '+prev:''}</div>
+    <div class="row"><button class="btn" id="eAgain">Играј поново</button><button class="btn ghost" id="eModes">Други режим</button><button class="btn ghost" id="eLearn">Понови лекције</button></div></div>`;
+  showScreen('end');
+  $('eAgain').onclick=()=>newGame(G.mode);$('eModes').onclick=()=>{renderModes();showScreen('start');};$('eLearn').onclick=()=>switchView('learn');
+}
+$('bQuit').onclick=()=>{GA.cancel();renderModes();showScreen('start');};
+
+// цртање у игри
+GB.svg.addEventListener('pointerdown',e=>{if(!G||G.done||G.task.kind!=='draw')return;G.drawing=true;GB.svg.setPointerCapture(e.pointerId);G.tip=GB.snap(GB.toUnits(e));renderGame();e.preventDefault();});
+GB.svg.addEventListener('pointermove',e=>{if(!G||!G.drawing||G.done)return;const p=GB.snap(GB.toUnits(e));if(!G.tip||!same(p,G.tip)){G.tip=p;renderGame();}});
+['pointerup','pointercancel'].forEach(ev=>GB.svg.addEventListener(ev,()=>{if(G)G.drawing=false;}));
+
+/* ===================== навигација ===================== */
+function switchView(v){
+  document.querySelectorAll('.mainnav button').forEach(b=>b.classList.toggle('on',b.dataset.view===v));
+  $('learn').hidden=v!=='learn';$('play').hidden=v!=='play';
+  if(v==='learn'){renderLearn();}
+  else{if(!G||$('gend').hidden&&$('ggame').hidden){renderModes();showScreen('start');}else if(!$('ggame').hidden)renderGame();}
+  history.replaceState(null,'',v==='play'?'#igra':'#');
+}
+document.querySelectorAll('.mainnav button').forEach(b=>b.onclick=()=>switchView(b.dataset.view));
+renderControls();
+switchView(location.hash==='#igra'?'play':'learn');
+</script>
+<script src="../assets/js/pismo.js"></script>
+<script data-goatcounter="https://nemanja123.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>
