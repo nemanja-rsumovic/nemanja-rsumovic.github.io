@@ -22,6 +22,7 @@ window.NASTAVA_GODINA = {
     { label: "5. Valjak", href: "../assets/docs/nastava/godina-3/5. Ваљак.pdf", meta: "PDF", odeljenja: ["DJ"] }, 
     { label: "6. Kupa", href: "../assets/docs/nastava/godina-3/6. Купа.pdf", meta: "PDF", odeljenja: ["DJ"] }, 
     { label: "7. Lopta", href: "../assets/docs/nastava/godina-3/7. Лопта.pdf", meta: "PDF", odeljenja: ["DJ"] }, 
+    { label: "8. Determinanta", href: "../assets/docs/nastava/godina-3/8. Детерминанта.pdf", meta: "PDF", odeljenja: ["DJ"] }, 
     /*
     { label: "Trigonometrijske jednačine i nejednačine", href: "#", meta: "PDF" },
     { label: "Adicione formule — izvođenja", href: "#", meta: "PDF", odeljenja: ["III-1"] },
